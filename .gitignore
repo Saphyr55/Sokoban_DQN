@@ -1,0 +1,16 @@
+.venv/
+__pycache__/
+*.pyc
+
+tmp/
+output/
+
+report/*.aux
+report/*.fdb_latexmk
+report/*.fls
+report/*.log
+report/*.out
+report/*.synctex.gz
+
+.vscode/
+.vs/

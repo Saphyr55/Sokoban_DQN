@@ -1,0 +1,169 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath}
+\usepackage[french]{babel}
+\usepackage[margin=2cm]{geometry}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usepackage{float}
+\usepackage[colorlinks=true,linkcolor=black,urlcolor=blue,citecolor=black]{hyperref}
+\usepackage{cleveref}
+\usepackage{enumitem}
+
+\newcommand{\todo}[1]{\textcolor{red}{[À faire : #1]}}
+\setlength{\parskip}{.4em}
+\setlength{\parindent}{0pt}
+
+\title{\textbf{Rapport du projet Deep Learning}\\[2pt]
+\large Sokoban Deep Q-learning}
+\author{Andy Saincir}
+\date{6 novembre 2026}
+
+\begin{document}
+\makeatletter
+\begin{minipage}[c]{.64\linewidth}
+  \centering
+  {\LARGE\@title\par}
+  \vspace{.6em}
+  {\large\@author\par}
+  \@date
+\end{minipage}\hfill
+\begin{minipage}[c]{.33\linewidth}
+  \centering
+  \includegraphics[width=\linewidth]{./images/sokoban.png}\par
+\end{minipage}
+\makeatother
+
+\section[Présentation]{Présentation et objectifs}
+
+  Dans Sokoban, le joueur doit placer chaque caisse sur une cible. Il peut pousser une seule
+  caisse à la fois et ne peut jamais la tirer. Une caisse poussée dans un coin sans cible
+  est donc perdue. Comment apprendre à éviter ces impasses sur des grilles inédites ?
+  Nous comparons deux agents qui apprennent à choisir leurs poussées et cherchons à savoir
+  si des exemples de parties résolues améliorent leur taux de réussite.
+
+\section{Architecture du modèle}
+
+  \subsection{Entrées et sorties}
+
+  \textbf{Baseline.}
+  Un parcours en largeur (BFS) explore les configurations du joueur et des caisses
+  par nombre croissant de déplacements. Il fournit ainsi un trajet minimal lorsqu'il
+  trouve une solution. Pour limiter la mémoire nécessaire, nous fixons un budget de
+  100\,000 états. Une recherche interrompue à ce seuil laisse ouverte la question
+  de l'existence d'une solution.
+
+  L'agent choisit une caisse et une direction. Un parcours en largeur limité aux cases
+  accessibles du joueur calcule le trajet jusqu'à la caisse. Cette séparation réduit le
+  nombre de décisions à apprendre et concentre l'apprentissage sur les actions qui
+  modifient la disposition des caisses. Le système écarte aussi certaines poussées qui
+  créeraient un blocage irréversible.
+
+  Pour chaque poussée possible, 14 valeurs décrivent notamment la variation de distance
+  aux cibles, la proportion de caisses déjà placées, la longueur du trajet et les obstacles
+  voisins. Un même réseau à deux couches cachées de 64 et 32 neurones avec activation ReLU
+  estime le gain cumulé attendu $Q(s,a)$ de chaque poussée $a$ dans l'état $s$.
+  Ce partage permet de comparer un nombre variable de poussées. En jeu, une pénalité
+  réduit le score des configurations déjà visitées afin de limiter les boucles.
+
+  \subsection{Deep Q-learning avec Double DQN}
+
+  La récompense favorise les poussées qui rapprochent les caisses de leurs cibles,
+  pénalise chaque déplacement et accorde un bonus à la victoire. Ce signal intermédiaire
+  guide l'exploration avant même la première réussite. L'agent réutilise des transitions
+  passées et rejoue les trajectoires gagnantes. Pour limiter la surestimation des gains,
+  le réseau principal choisit la prochaine poussée et un réseau cible en estime la valeur.
+
+  La variante avec démonstrations apprend d'abord à donner un score plus élevé aux
+  poussées des solutions BFS. Elle conserve cet objectif pendant l'apprentissage par
+  renforcement. En évaluation, les deux réseaux choisissent seuls leurs poussées.
+
+  \newpage
+
+
+\section{Protocole expérimental et résultats}
+
+  \subsection{Conditions de comparaison}
+
+  Les journaux de chaque agent recensent 1\,200 épisodes sur les mêmes 26 grilles.
+  Le protocole du projet fixe la graine à 7 et limite chaque épisode à 60 poussées.
+  Les grilles moyennes entrent dans la sélection après 15\,\% des épisodes et les
+  difficiles après 40\,\%. Cette progression vise à faire découvrir des solutions
+  simples avant d'exposer les agents à des séquences plus longues.
+
+  Chaque agent dispose d'un essai sur chacune des 19 grilles de test, avec un plafond de
+  300 déplacements par grille. Un déplacement correspond à un pas du joueur, avec ou sans
+  poussée. Le taux de réussite est le critère principal, car un agent qui se bloque
+  rapidement peut effectuer très peu de déplacements sans résoudre la grille.
+
+  % Données : results/three_agents_push.csv et results/three_agents_push_levels.csv
+  \begin{table}[H]
+    \centering
+    \renewcommand{\arraystretch}{1.25}
+    \begin{tabular}{lrrrrr}
+      \hline
+      Agent & Faciles & Moyennes & Difficiles & Total & Réussite \\
+      \hline
+      BFS (baseline) & 10/10 & 5/5 & 0/4 & 15/19 & 78,9\,\% \\
+      DQN autonome & 8/10 & 4/5 & 0/4 & 12/19 & 63,2\,\% \\
+      DQN avec démonstrations (+BFS) & 5/10 & 3/5 & 2/4 & 10/19 & 52,6\,\% \\
+      \hline
+    \end{tabular}
+    \caption{Grilles résolues par difficulté et taux de réussite global.}
+  \end{table}
+
+  \subsection{Que changent les démonstrations ?}
+
+    Le BFS résout les 15 grilles faciles et moyennes. Sur ces mêmes grilles, le DQN
+    autonome en résout 12 et celui entraîné avec démonstrations en résout 8.
+    L'écart se réduit sur l'ensemble du test, car ce dernier est le seul à terminer
+    \texttt{hard-09} et \texttt{hard-10}. Ces deux réussites montrent qu'une politique
+    apprise peut trouver une solution là où le BFS échoue avec le budget fixé.
+
+    Pour comparer la longueur des trajets, nous retenons les sept grilles résolues par
+    les trois agents. Le BFS y effectue en moyenne 18,4 déplacements, contre 23,9 pour le
+    DQN autonome et 28,9 pour le DQN avec démonstrations. Une seule grille explique
+    l'essentiel de l'écart entre les réseaux. Sur \texttt{medium-14}, ils effectuent
+    respectivement 55 et 91 déplacements. Sur les six autres grilles réunies, la variante
+    avec démonstrations économise un déplacement.
+
+
+\section{Conclusion, limites et pistes d'amélioration}
+
+  Le DQN autonome obtient le meilleur taux de réussite des deux réseaux sur ce test.
+  Avec une seule graine et quatre grilles difficiles, il reste impossible de déterminer
+  si l'avantage observé sur ces dernières se reproduira. Il faudrait répéter les
+  entraînements avec plusieurs graines et élargir le test à davantage de grilles difficiles.
+
+  Les 14 caractéristiques résument la grille et peuvent masquer des obstacles éloignés.
+  Pour tester cette hypothèse, nous pourrions ajouter une représentation de la grille
+  complète et mesurer, à budget égal, la fréquence des blocages et le taux de réussite.
+
+  La baseline BFS est vraiment minimal, l'utilsation d'une heurestique serait le bienvenue.
+  Encore plus, si on veut faire des démonstrations avec A*.
+
+\ifdefined\SansAnnexe\else
+\clearpage
+\appendix
+
+\section{Annexe --- Entraînement et évaluation}
+
+  \begin{figure}[H]
+    \centering
+    \includegraphics[width=.84\linewidth]{images/learning_curve.png}
+    \caption{Taux de réussite des deux DQN pendant l'entraînement avec exploration,
+    calculé sur une fenêtre glissante de 100 épisodes.}
+  \end{figure}
+
+  \begin{figure}[H]
+    \centering
+    \includegraphics[width=.81\linewidth]{images/baseline_comparison.png}
+    \caption{Taux de réussite sur les 19 grilles inédites, avec un essai par grille.}
+  \end{figure}
+
+\end{document}
+

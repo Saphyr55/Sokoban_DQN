@@ -1,0 +1,58 @@
+agent,difficulty,level,episode,solved,steps,return
+Autonomous DQN,easy,easy-11,1,0,32,-0.6400000000000002
+Autonomous DQN,easy,easy-12,1,1,26,9.48
+Autonomous DQN,easy,easy-13,1,1,18,9.64
+Autonomous DQN,easy,easy-14,1,1,17,9.66
+Autonomous DQN,easy,easy-15,1,1,12,9.76
+Autonomous DQN,easy,easy-16,1,1,26,9.48
+Autonomous DQN,easy,easy-17,1,1,16,9.68
+Autonomous DQN,easy,easy-18,1,1,11,9.780000000000001
+Autonomous DQN,easy,easy-19,1,1,6,9.88
+Autonomous DQN,easy,easy-20,1,0,20,-0.4000000000000001
+Autonomous DQN,hard,hard-07,1,0,137,-2.740000000000002
+Autonomous DQN,hard,hard-08,1,0,86,-1.720000000000001
+Autonomous DQN,hard,hard-09,1,0,114,-2.2800000000000016
+Autonomous DQN,hard,hard-10,1,0,300,-7.999999999999961
+Autonomous DQN,medium,medium-11,1,1,37,9.26
+Autonomous DQN,medium,medium-12,1,1,89,8.219999999999999
+Autonomous DQN,medium,medium-13,1,0,300,-7.999999999999961
+Autonomous DQN,medium,medium-14,1,1,55,8.9
+Autonomous DQN,medium,medium-15,1,1,23,9.540000000000001
+DQN + BFS,easy,easy-11,1,0,3,-3.06
+DQN + BFS,easy,easy-12,1,0,2,-3.04
+DQN + BFS,easy,easy-13,1,0,300,-7.999999999999961
+DQN + BFS,easy,easy-14,1,0,300,-7.999999999999961
+DQN + BFS,easy,easy-15,1,0,300,-7.999999999999961
+DQN + BFS,easy,easy-16,1,0,2,-3.04
+DQN + BFS,easy,easy-17,1,0,300,-7.999999999999961
+DQN + BFS,easy,easy-18,1,0,300,-7.999999999999961
+DQN + BFS,easy,easy-19,1,0,2,-3.04
+DQN + BFS,easy,easy-20,1,0,300,-7.999999999999961
+DQN + BFS,hard,hard-07,1,0,300,-7.999999999999961
+DQN + BFS,hard,hard-08,1,0,300,-7.999999999999961
+DQN + BFS,hard,hard-09,1,0,300,-7.999999999999961
+DQN + BFS,hard,hard-10,1,0,300,-7.999999999999961
+DQN + BFS,medium,medium-11,1,0,300,-7.999999999999961
+DQN + BFS,medium,medium-12,1,0,5,-3.1
+DQN + BFS,medium,medium-13,1,0,300,-7.999999999999961
+DQN + BFS,medium,medium-14,1,0,300,-7.999999999999961
+DQN + BFS,medium,medium-15,1,0,300,-7.999999999999961
+BFS,easy,easy-11,1,1,17,9.66
+BFS,easy,easy-12,1,1,22,9.56
+BFS,easy,easy-13,1,1,18,9.64
+BFS,easy,easy-14,1,1,15,9.700000000000001
+BFS,easy,easy-15,1,1,11,9.780000000000001
+BFS,easy,easy-16,1,1,22,9.56
+BFS,easy,easy-17,1,1,16,9.68
+BFS,easy,easy-18,1,1,11,9.780000000000001
+BFS,easy,easy-19,1,1,6,9.88
+BFS,easy,easy-20,1,1,14,9.72
+BFS,hard,hard-07,1,0,0,0.0
+BFS,hard,hard-08,1,0,0,0.0
+BFS,hard,hard-09,1,0,0,0.0
+BFS,hard,hard-10,1,0,0,0.0
+BFS,medium,medium-11,1,1,27,9.46
+BFS,medium,medium-12,1,1,35,9.3
+BFS,medium,medium-13,1,1,35,9.3
+BFS,medium,medium-14,1,1,33,9.34
+BFS,medium,medium-15,1,1,18,9.64

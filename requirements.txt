@@ -1,0 +1,6 @@
+pygame>=2.6
+numpy
+torch
+matplotlib
+pillow
+matplotlib

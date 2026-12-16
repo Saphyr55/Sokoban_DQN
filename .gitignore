@@ -4,6 +4,7 @@ __pycache__/
 
 tmp/
 output/
+build/
 
 report/*.aux
 report/*.fdb_latexmk

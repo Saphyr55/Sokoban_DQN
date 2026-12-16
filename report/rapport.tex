@@ -58,9 +58,9 @@
   100\,000 états. Une recherche interrompue à ce seuil laisse ouverte la question
   de l'existence d'une solution. 
 
-  Il est intéréssent de créer un modèle de deep learning,
-  car BFS tout seul ne peut résoudre des niveaux complexes sans avoir une explosion de complexité. 
-  Sokoban est un problème NP-difficile.
+  Le nombre de configurations à explorer augmente rapidement avec le nombre de caisses.
+  Nous étudions donc si un réseau peut choisir une poussée utile sans explorer
+  tout l'arbre des solutions.
 
   L'agent choisit une caisse et une direction. Un parcours en largeur limité aux cases
   accessibles du joueur calcule le trajet jusqu'à la caisse. Cette séparation réduit le
@@ -94,7 +94,9 @@
 
   \subsection{Conditions de comparaison}
 
-  Les journaux de chaque agent recensent 1\,200 épisodes sur les mêmes 26 grilles.
+  Nous avons entraîné chaque réseau depuis zéro pendant 4\,000 épisodes sur les mêmes
+  26 grilles (11 faciles, 10 moyennes et 5 difficiles). Le chargeur a écarté
+  \texttt{hard-02}, qui contient cinq caisses pour quatre cibles.
   Le protocole du projet fixe la graine à 7 et limite chaque épisode à 60 poussées.
   Les grilles moyennes entrent dans la sélection après 15\,\% des épisodes et les
   difficiles après 40\,\%. Cette progression vise à faire découvrir des solutions
@@ -114,43 +116,40 @@
       Agent & Faciles & Moyennes & Difficiles & Total & Réussite \\
       \hline
       BFS (baseline) & 10/10 & 5/5 & 0/4 & 15/19 & 78,9\,\% \\
-      DQN autonome & 8/10 & 4/5 & 0/4 & 12/19 & 63,2\,\% \\
-      DQN avec démonstrations (+BFS) & 5/10 & 3/5 & 2/4 & 10/19 & 52,6\,\% \\
+      DQN autonome & 9/10 & 4/5 & 2/4 & 15/19 & 78,9\,\% \\
+      DQN avec démonstrations (+BFS) & 7/10 & 4/5 & 2/4 & 13/19 & 68,4\,\% \\
       \hline
     \end{tabular}
     \caption{Grilles résolues par difficulté et taux de réussite global.}
   \end{table}
 
-  \subsection{Que changent les démonstrations ?}
+  \subsection{Effet de la durée d'entraînement et des démonstrations}
 
-    Le BFS résout les 15 grilles faciles et moyennes. Sur ces mêmes grilles, le DQN
-    autonome en résout 12 et celui entraîné avec démonstrations en résout 8.
-    L'écart se réduit sur l'ensemble du test, car ce dernier est le seul à terminer
-    \texttt{hard-09} et \texttt{hard-10}. Ces deux réussites montrent qu'une politique
-    apprise peut trouver une solution là où le BFS échoue avec le budget fixé.
+  Sur les 100 derniers épisodes d'entraînement, le DQN avec démonstrations gagne
+  74 parties et le DQN autonome 66. Sur les grilles inédites, le classement s'inverse.
+  Les deux réseaux réussissent les mêmes grilles moyennes et difficiles.
+  L'écart vient de deux grilles faciles, \texttt{easy-16} et \texttt{easy-20},
+  que seul le réseau autonome termine parmi les deux DQN.
 
-    Pour comparer la longueur des trajets, nous retenons les sept grilles résolues par
-    les trois agents. Le BFS y effectue en moyenne 18,4 déplacements, contre 23,9 pour le
-    DQN autonome et 28,9 pour le DQN avec démonstrations. Une seule grille explique
-    l'essentiel de l'écart entre les réseaux. Sur \texttt{medium-14}, ils effectuent
-    respectivement 55 et 91 déplacements. Sur les six autres grilles réunies, la variante
-    avec démonstrations économise un déplacement.
+  Le DQN autonome et le BFS obtiennent le même score global. Les deux réseaux
+  résolvent \texttt{hard-08} et \texttt{hard-09}, où le BFS ne trouve aucune
+  solution dans son budget. En revanche, le BFS termine \texttt{easy-15} et
+  \texttt{medium-13}, où les deux réseaux échouent.
 
+  Sur les 11 grilles résolues par les trois agents, le BFS effectue en moyenne
+  19.8 déplacements, le DQN autonome 25.6 et le DQN avec démonstrations 28,1.
 
 \section{Conclusion, limites et pistes d'amélioration}
 
-  Le DQN autonome obtient le meilleur taux de réussite des deux réseaux sur ce test.
-  Avec une seule graine et quatre grilles difficiles, il reste impossible de déterminer
-  si l'avantage observé sur ces dernières se reproduira. Il faudrait répéter les
-  entraînements avec plusieurs graines et élargir le test à davantage de grilles difficiles.
+  Sur cette série, les deux réseaux progressent avec un entraînement plus long.
+  Les démonstrations ne donnent pas d'avantage sur les grilles inédites.
+  Avec une seule graine et quatre grilles difficiles, il faudrait répéter les
+  entraînements sur plusieurs graines et élargir le test avant de généraliser ce constat.
 
-  Les 14 caractéristiques résument la grille et peuvent masquer des obstacles éloignés.
-  Pour tester cette hypothèse, nous pourrions ajouter une représentation de la grille
-  complète et mesurer, à budget égal, la fréquence des blocages et le taux de réussite.
-
-  La baseline BFS est vraiment minimal, l'utilsation d'une heurestique serait le bienvenue.
-  Encore plus, si on veut faire des démonstrations avec A*. 
-
+  Les 14 caractéristiques peuvent masquer des obstacles éloignés. Une prochaine
+  expérience pourrait ajouter une représentation de la grille complète et mesurer
+  la fréquence des blocages. Une recherche A* permettrait aussi d'étudier si une
+  heuristique fournit davantage de démonstrations à budget de recherche égal.
 
 \ifdefined\SansAnnexe\else
 \clearpage
@@ -162,7 +161,8 @@
     \centering
     \includegraphics[width=.84\linewidth]{images/learning_curve.png}
     \caption{Taux de réussite des deux DQN pendant l'entraînement avec exploration,
-    calculé sur une fenêtre glissante de 100 épisodes.}
+    calculé sur une fenêtre glissante de 100 épisodes. Les pointillés indiquent
+    l'introduction des grilles moyennes après 600 épisodes, puis difficiles après 1\,600.}
   \end{figure}
 
   \begin{figure}[H]

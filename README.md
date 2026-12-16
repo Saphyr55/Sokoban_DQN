@@ -48,14 +48,14 @@ Dans le mode **DQN + BFS**, le réseau reste seul responsable du choix des pouss
 
 ## Entraîner les deux DQN
 
-Les deux commandes utilisent les niveaux de `data/training/` et la même graine aléatoire. La seconde active les démonstrations BFS avec `--bfs-demo`.
+Chaque commande entraîne un nouveau réseau pendant 4 000 épisodes. Les deux commandes utilisent les niveaux de `data/training/` et la même graine aléatoire. La seconde active les démonstrations BFS avec `--bfs-demo`.
 
 ```bash
-python src/train_push.py --episodes 1200 --pushes 60 --seed 7
-python src/train_push.py --bfs-demo --episodes 1200 --pushes 60 --seed 7
+python src/train_push.py --episodes 4000 --pushes 60 --seed 7
+python src/train_push.py --bfs-demo --episodes 4000 --pushes 60 --seed 7
 ```
 
-L’entraînement commence par les niveaux faciles. Les niveaux moyens rejoignent la sélection après 15 % des épisodes, puis les difficiles après 40 %. Les deux agents rejouent les trajectoires gagnantes pour apprendre de leurs réussites.
+Le chargeur retient 26 niveaux (11 faciles, 10 moyens et 5 difficiles). Il ignore `hard-02.txt`, qui contient cinq caisses pour quatre cibles. L’entraînement commence par les niveaux faciles. Les niveaux moyens rejoignent la sélection après 15 % des épisodes, puis les difficiles après 40 %. Les deux agents rejouent les trajectoires gagnantes pour apprendre de leurs réussites.
 
 Les commandes enregistrent les poids aux chemins indiqués dans le tableau et les journaux dans `results/training_push.csv` et `results/training_push_bfs.csv`. Pour conserver une expérience précédente, choisis d’autres chemins avec `--model` et `--log`.
 
@@ -66,20 +66,23 @@ Les commandes enregistrent les poids aux chemins indiqués dans le tableau et le
 La commande suivante évalue les trois agents une fois par niveau. Elle produit un résumé et un fichier détaillé pour repérer les cartes sur lesquelles les agents échouent.
 
 ```bash
-python src/evaluate.py --levels-dir data/non_training --csv results/evaluation.csv --details results/evaluation_levels.csv
+python src/evaluate.py --levels-dir data/non_training --csv results/three_agents_push.csv --details results/three_agents_push_levels.csv
 ```
 
 Pour isoler une difficulté, utilise par exemple `--levels-dir data/non_training/hard`. Pour évaluer uniquement le DQN autonome, ajoute `--dqn-only`. Les options `--model` et `--bfs-model` permettent de sélectionner respectivement les poids du DQN autonome et du DQN + BFS.
 
-### Résultats enregistrés sur 19 niveaux
+### Résultats sur 19 niveaux inédits
 
-| Agent | Niveaux résolus | Taux de réussite | Déplacements moyens par réussite |
+| Agent | 1 200 épisodes | 4 000 épisodes | Réussite à 4 000 épisodes |
 | --- | ---: | ---: | ---: |
-| DQN autonome | 12 / 19 | 63,2 % | 28,0 |
-| DQN + BFS | 10 / 19 | 52,6 % | 51,1 |
-| BFS | 15 / 19 | 78,9 % | 20,0 |
+| DQN autonome | 12 / 19 | 15 / 19 | 78,9 % |
+| DQN + BFS | 10 / 19 | 13 / 19 | 68,4 % |
 
-Sur cette série, le DQN autonome a résolu deux niveaux de plus que le DQN entraîné avec démonstrations. Une seule graine d’entraînement ne suffit pas pour conclure à l’effet général des démonstrations. Les moyennes de déplacements portent aussi sur des ensembles de niveaux réussis différents.
+Les deux réseaux gagnent chacun trois niveaux par rapport aux [anciens modèles réévalués](results/comparison_1200.csv). Le BFS sans apprentissage résout 15 niveaux sur 19 (78,9 %). Le DQN autonome égale ce score en réussissant deux grilles difficiles (`hard-08` et `hard-09`) mais échoue sur `easy-15` et `medium-13`, que BFS résout.
+
+Sur les 11 grilles réussies par les trois agents, BFS utilise en moyenne 19,8 déplacements, le DQN autonome 25,6 et le DQN + BFS 28,1. Ces résultats portent sur une seule graine d’entraînement.
+
+Le [rapport complet](report/rapport.pdf) présente les courbes d’apprentissage et les résultats par difficulté.
 
 Consulte le [résumé de cette évaluation](results/three_agents_push.csv) et le [détail par niveau](results/three_agents_push_levels.csv).
 

@@ -56,7 +56,11 @@
   par nombre croissant de déplacements. Il fournit ainsi un trajet minimal lorsqu'il
   trouve une solution. Pour limiter la mémoire nécessaire, nous fixons un budget de
   100\,000 états. Une recherche interrompue à ce seuil laisse ouverte la question
-  de l'existence d'une solution.
+  de l'existence d'une solution. 
+
+  Il est intéréssent de créer un modèle de deep learning,
+  car BFS tout seul ne peut résoudre des niveaux complexes sans avoir une explosion de complexité. 
+  Sokoban est un problème NP-difficile.
 
   L'agent choisit une caisse et une direction. Un parcours en largeur limité aux cases
   accessibles du joueur calcule le trajet jusqu'à la caisse. Cette séparation réduit le
@@ -145,7 +149,8 @@
   complète et mesurer, à budget égal, la fréquence des blocages et le taux de réussite.
 
   La baseline BFS est vraiment minimal, l'utilsation d'une heurestique serait le bienvenue.
-  Encore plus, si on veut faire des démonstrations avec A*.
+  Encore plus, si on veut faire des démonstrations avec A*. 
+
 
 \ifdefined\SansAnnexe\else
 \clearpage
